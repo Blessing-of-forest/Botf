@@ -2,12 +2,14 @@ function n2(e,n){return e==null||n==null?NaN:e<n?-1:e>n?1:e>=n?0:NaN}function re
 <p class="kicker">Plaidoyer · Tendances de recherche</p><h1>Depuis fin 2024, l’ibogaïne a quadruplé dans les recherches mondiales ; la plante iboga reste en retrait</h1>\r
 <p class="lede">Vingt-deux ans de recherches Google (janvier 2004 – novembre 2026) sur les termes « iboga » et « ibogaine », comparées entre elles, par pays et par motif de recherche.</p>\r
 <p class="auteurs">Étude réalisée par <b>Blessings Of The Forest (BOTF)</b>, <b>Traits d’Union</b> et <a href="https://durabilisandco.com/" target="_blank" rel="noopener"><b>Durabilis &amp; Co Africa</b></a></p>\r
+<p class="figs-q">Que cherche-t-on le plus sur Google : l’iboga (la plante) ou l’ibogaïne (la molécule extraite de cette plante) ?</p>\r
 <div class="figs">\r
-<div><b class="big">×4</b><span>Ibogaïne : moyenne de 23,8 depuis oct. 2024 contre 5,9 de mars 2005 à sept. 2024</span></div>\r
-<div><b class="big">100</b><span>Pic absolu en avril 2026, mois du décret présidentiel américain</span></div>\r
-<div><b class="big">18 %</b><span>Part de la plante dans l’intérêt total en 2026, contre 55 % en 2004–2007</span></div>\r
-<div><b class="big">90 %</b><span>Au Gabon, l’intérêt porte sur la plante ; aux États-Unis, 82 % sur la molécule</span></div>\r
+<div><b class="big">×4</b><span>En moyenne, l’ibogaïne est 4 fois plus recherchée sur Google depuis octobre 2024 qu’au cours des vingt années précédentes.</span></div>\r
+<div><b class="big">100/100</b><span>Record d’intérêt pour l’ibogaïne sur Google : avril 2026, mois où le président américain a signé un décret pour accélérer la recherche sur les psychédéliques, dont l’ibogaïne. 100 est l’indice maximal de Google, pas un nombre de recherches.</span></div>\r
+<div><b class="big">18 %</b><span>En 2026, seulement 18 % des recherches comparées portent sur la plante iboga, et 82 % sur l’ibogaïne. Entre 2004 et 2007, la plante était majoritaire, avec 55 %.</span></div>\r
+<div><b class="big">90 %</b><span>Depuis 2004, au Gabon, 90 % des recherches portent sur la plante iboga. Aux États-Unis, c’est l’inverse : 82 % portent sur la molécule, l’ibogaïne.</span></div>\r
 </div>\r
+<p class="figs-src">Source : Google Trends, de janvier 2004 à novembre 2026. Comparaison des recherches « iboga » et « ibogaine ».</p>\r
 </div></header>\r
 <nav class="scroll" aria-label="Sections"><a href="#tb-evolution">Évolution</a><a href="#tb-ruptures">Ruptures</a><a href="#tb-verif">2003–2011</a><a href="#tb-zooms">Pays et Bwiti</a><a href="#tb-carte">Carte</a><a href="#tb-plante">Plante et molécule</a><a href="#tb-motifs">Motivations</a><a href="#tb-gabon">Gabon</a><a href="#tb-methode">Méthode</a></nav>\r
 \r
