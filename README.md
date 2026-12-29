@@ -7,17 +7,22 @@ Site public de **Blessings of the Forest (BOTF)**, organisation de plaidoyer pou
 1. [Le projet](#le-projet)
 2. [Plan du site](#plan-du-site)
 3. [Fonctionnalités](#fonctionnalités)
-4. [Architecture technique](#architecture-technique)
-5. [Organisation du dépôt](#organisation-du-dépôt)
-6. [Contenus et interface de gestion](#contenus-et-interface-de-gestion)
-7. [API](#api)
-8. [Installation locale](#installation-locale)
-9. [Tests et vérifications](#tests-et-vérifications)
-10. [Mise en production](#mise-en-production)
-11. [Sécurité et données personnelles](#sécurité-et-données-personnelles)
-12. [Règles du projet](#règles-du-projet)
-13. [Glossaire](#glossaire)
-14. [Documentation détaillée](#documentation-détaillée)
+4. [État d'avancement](#état-davancement)
+5. [Reste à développer](#reste-à-développer)
+6. [Architecture technique](#architecture-technique)
+7. [Organisation du dépôt](#organisation-du-dépôt)
+8. [Contenus et interface de gestion](#contenus-et-interface-de-gestion)
+9. [API](#api)
+10. [Prérequis techniques et dépendances](#prérequis-techniques-et-dépendances)
+11. [Installation locale](#installation-locale)
+12. [Tests et vérifications](#tests-et-vérifications)
+13. [Mise en production](#mise-en-production)
+14. [Sécurité et données personnelles](#sécurité-et-données-personnelles)
+15. [Anomalies connues et difficultés rencontrées](#anomalies-connues-et-difficultés-rencontrées)
+16. [Règles du projet](#règles-du-projet)
+17. [Historique des commits](#historique-des-commits)
+18. [Glossaire](#glossaire)
+19. [Documentation détaillée](#documentation-détaillée)
 
 ## Le projet
 
@@ -114,6 +119,36 @@ Anciennes adresses redirigées : `/iboga/plante` vers `/iboga/foret`, `/iboga/sa
 - **Trois langues**, avec repli sur le français pour un texte non traduit.
 - **Accessibilité** visée au niveau AA : contrastes, focus visible, cibles tactiles de 44 pixels, textes alternatifs, mouvements réduits sur demande du système.
 - **Faible débit** : images en WebP déclinées en plusieurs tailles, réponses de l'API compressées et mises en cache, vidéos YouTube sans cookie, précédées d'une image d'attente.
+
+## État d'avancement
+
+Situation au 29 décembre 2026. Le site est en ligne en « démo figée » sur Google Cloud Run : https://botf-153587234923.europe-west1.run.app (voir [Mise en production](#mise-en-production)).
+
+| Fonctionnalité | Avancement | Remarques |
+| --- | --- | --- |
+| Pages publiques (sept rubriques, `/fr`, `/en`, `/es`) | Terminé | Les textes éditoriaux fixes des pages restent en français dans les versions anglaise et espagnole (repli sur le français) |
+| Interface de gestion `/gestion`, admin Django de secours | Terminé | Double authentification obligatoire en production |
+| Contenus repris de l'ancien site WordPress | Importés, en cours de validation | Points à confirmer par BOTF dans [backend/reprise/A_VALIDER.md](backend/reprise/A_VALIDER.md) |
+| Étude « Tendances de recherche », carte des brevets | Terminé | Étude livrée par l'équipe Data, en français seulement |
+| Suivi des recommandations de 2012, annuaire, chiffres clés, témoignages | Terminé | Affichés dès que les fiches sont publiées dans la gestion |
+| Espace membre, Questions ouvertes, Centres engagés | Terminé | Couverts par les tests automatiques |
+| Charte, signalement, partenariat, newsletter | Terminé | En ligne, les e-mails partent dans les journaux tant que Brevo n'est pas configuré |
+| Dons et boutique musicale (Stripe) | Développé et testé (tests automatiques) | Inactifs en ligne : la démo figée utilise des clés Stripe factices |
+| Artisanat | Galerie en place | Vente pas encore ouverte (« Bientôt disponible ») |
+| Goodies | Terminé | Lien vers la boutique externe Spreadshop |
+| Mise en ligne | Démo figée sur Cloud Run | Base et médias dans l'image, modifications faites en ligne non conservées |
+
+## Reste à développer
+
+- **Vraie mise en production** : base PostgreSQL (Cloud SQL), buckets Cloud Storage et secrets (Secret Manager). Le script [deploy/cloudrun/deployer.sh](deploy/cloudrun/deployer.sh) et son guide sont prêts, mais n'ont pas encore été lancés sur Google Cloud. Le déploiement sur une machine virtuelle (Nginx, Gunicorn) décrit plus bas viendra ensuite.
+- **E-mails** : créer la clé SMTP Brevo et la renseigner (`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`).
+- **Paiements** : renseigner les clés Stripe (test, puis réelles) et déclarer le webhook `/api/stripe/webhook/`.
+- **Domaine** : relier `blessingsoftheforest.org` au service Cloud Run.
+- **Traductions** : textes éditoriaux fixes des pages en anglais et en espagnol (l'en-tête, le pied de page, le panneau « Agir » et les contenus de l'API sont déjà traduits).
+- **Photos autorisées** pour l'accueil, le récit et l'équipe : des cadres réservés restent en place tant qu'elles manquent.
+- **Validation par BOTF** : contenus repris de l'ancien site, rôle des Nzimbets.
+- **Extraits audio de la boutique** : absents de la démo en ligne (les fichiers audio ne vont pas dans le dépôt), à déposer une fois Cloud Storage en place.
+- **Vente d'artisanat** : à ouvrir quand BOTF le décidera.
 
 ## Architecture technique
 
@@ -226,9 +261,17 @@ Documentation interactive : `/api/docs/` (réservée à l'équipe en production)
 
 Le détail des paramètres, filtres et règles est dans [backend/README.md](backend/README.md).
 
-## Installation locale
+## Prérequis techniques et dépendances
 
-Prérequis : Python 3.12 ou plus, Docker Desktop démarré, Node 22 ou plus.
+**Sur le poste** : Git, Python 3.12 ou plus, Node 22 ou plus avec npm, Docker Desktop démarré (base PostgreSQL 16 de développement, et construction de l'image Cloud Run).
+
+**Dépendances du back** ([backend/requirements.txt](backend/requirements.txt), versions figées) : Django 5.2 LTS, Django REST Framework, drf-spectacular, django-cors-headers, django-filter, django-modeltranslation, python-decouple, psycopg2, Pillow, stripe, mutagen et imageio-ffmpeg (fichiers audio), django-otp, qrcode, django-axes, gunicorn, whitenoise, django-storages (Google Cloud Storage), pytest et pytest-django.
+
+**Dépendances du front** ([frontend/package.json](frontend/package.json)) : React 19, React Router 8 (rendu serveur), Express et compression (serveur de production), isbot ; TypeScript et Vite pour le développement.
+
+**Services externes** : Stripe (paiements), Brevo (envoi des e-mails), Google Cloud (Cloud Run, Cloud Build, et pour la vraie production Cloud SQL, Cloud Storage, Secret Manager), YouTube sans cookie (vidéos), Spreadshop (goodies).
+
+## Installation locale
 
 ### 1. API (http://localhost:8000)
 
@@ -295,7 +338,9 @@ Vérifier aussi à la main les pages touchées dans les trois langues, sur ordin
 
 ## Mise en production
 
-**Pour l'instant, le site est mis en ligne sur Google Cloud Run** : un service à deux conteneurs (site et API), Cloud SQL, Cloud Storage, Secret Manager. En attendant Cloud SQL, une « démo figée » (base et médias de la démo dans l'image, modifications non conservées) peut être mise en ligne depuis la console Cloud Run. Tout se fait avec `deploy/cloudrun/deployer.sh` ; mode d'emploi pas à pas dans [deploy/cloudrun/README.md](deploy/cloudrun/README.md). Les étapes ci-dessous décrivent le déploiement prévu ensuite sur une machine virtuelle (Nginx et Gunicorn).
+**Aujourd'hui, le site est en ligne sur Google Cloud Run en « démo figée »** : le service est relié au dépôt GitHub et reconstruit à chaque envoi sur `main`, depuis le `Dockerfile` à la racine (site et Django dans le même conteneur). La base SQLite et les médias de la démo sont dans l'image ([deploy/demo/](deploy/demo/)), les réglages dans [deploy/cloudrun/demo.env](deploy/cloudrun/demo.env) : rien n'est à saisir dans la console. Ce qui est modifié en ligne est perdu au redémarrage suivant.
+
+**Ensuite, la vraie production sur Cloud Run** : Cloud SQL, Cloud Storage et Secret Manager, avec `deploy/cloudrun/deployer.sh`. Le mode d'emploi pas à pas des deux variantes est dans [deploy/cloudrun/README.md](deploy/cloudrun/README.md), avec l'exemple de configuration sans secret [deploy/cloudrun/config.exemple.sh](deploy/cloudrun/config.exemple.sh). Les étapes ci-dessous décrivent le déploiement prévu plus tard sur une machine virtuelle (Nginx et Gunicorn).
 
 **API**, à chaque mise en production :
 
@@ -335,6 +380,25 @@ npm start                                   # port 3000, ou PORT
 - **Conservation limitée** : dons ou achats jamais payés effacés après 180 jours, nom et e-mail des dons payés après 7 ans, comptes membres non confirmés après 30 jours, demandes de mise en relation un an après traitement, candidatures refusées ou retirées après deux ans. Le détail figure sur la page « À propos », section Confidentialité.
 - **Annuaire et projets** : aucune personne, aucun numéro ni e-mail publié ; positions arrondies à environ 1 km.
 
+## Anomalies connues et difficultés rencontrées
+
+### Anomalies connues
+
+- **Démo en ligne non persistante** : la base et les médias vivent dans le conteneur. Un redémarrage, un nouvel envoi sur `main` ou l'arrêt de l'instance après une période sans visite remettent la démo dans l'état du dépôt. Avec plusieurs instances, chacune aurait sa propre base : il faut limiter le service à une instance dans la console Cloud Run.
+- **Adresse à utiliser pour la gestion en ligne** : celle de la forme `https://<service>-<numéro du projet>.europe-west1.run.app`. L'ancienne forme en `….a.run.app` est refusée par la protection CSRF.
+- **Dons, achats et e-mails inactifs en ligne** tant que les clés Stripe et Brevo ne sont pas renseignées.
+- **Lecteurs d'extraits de la boutique vides** dans la démo en ligne (fichiers audio hors dépôt).
+- **Accès de l'administration de la démo dans le dépôt** : [deploy/cloudrun/demo.env](deploy/cloudrun/demo.env) contient l'empreinte du mot de passe (pas le mot de passe lui-même) et la clé de double authentification du compte de la démo, pour un démarrage sans saisie. Pour la vraie production, ces éléments passeront dans Secret Manager et seront retirés du dépôt.
+- **Un test du back échoue** : `core/tests/test_securite.py::test_nouveaux_codes_de_secours_invalident_les_anciens` (167 tests sur 168 passent). Le test enchaîne deux codes de secours dans la même seconde ; après le premier, refusé à juste titre, django-otp impose un délai et refuse aussi le second. L'application se comporte correctement, le test doit attendre ou remettre ce délai à zéro.
+- **Gros fichier JavaScript** : la carte des brevets pèse environ 1,2 Mo (290 Ko compressé). Elle est chargée à la demande, seulement sur sa page.
+
+### Difficultés rencontrées
+
+- **Cloud Run depuis la console** : la construction depuis le dépôt cherche un `Dockerfile` à la racine. D'où l'image unique (site et Django dans un conteneur, `deploy/cloudrun/demarrer.sh`), à côté de la variante à deux conteneurs.
+- **Django derrière un relais** : sans l'en-tête `X-Forwarded-Proto`, Django en production redirige vers HTTPS les appels internes du site, qui restaient bloqués. Le serveur du site transmet désormais cet en-tête.
+- **Versions WebP de la médiathèque** : `generer_variantes` ne traitait pas les images de la médiathèque citées dans les pages ; elles manquaient en ligne. Corrigé.
+- **Fins de ligne** : les scripts lancés sous Linux doivent garder des fins de ligne Unix même depuis Windows, et les fichiers de la démo (base, images) ne doivent jamais être convertis : règles dans `.gitattributes`.
+
 ## Règles du projet
 
 - **Langue** : code, commentaires, messages de commit et textes du site en français.
@@ -342,11 +406,23 @@ npm start                                   # port 3000, ou PORT
 - **Branches** : le travail se fait sur `main`. Récupérer `main` avant de commencer, surtout avant de créer une migration : deux migrations portant le même numéro bloquent le déploiement.
 - **Jamais dans git** : les fichiers `.env`, les fichiers audio vendus par la boutique, les documents de travail de BOTF (PDF et DOCX à la racine, voir `.gitignore`).
 - **Fichiers livrés par d'autres** :
-  - `frontend/app/components/tendances-iboga/` : étude de l'équipe Data. Ne pas modifier : chiffres, dates et mentions ont été arrêtés avec la direction. Une mise à jour remplace les fichiers livrés.
+  - `frontend/app/components/tendances-iboga/` : étude de l'équipe Data. Ne la modifier qu'à sa demande : chiffres, dates et mentions ont été arrêtés avec la direction. Une mise à jour remplace les fichiers livrés.
   - `frontend/public/blocs/` : blocs interactifs fournis par BOTF. Ne les modifier qu'à leur demande.
 - **Contenus sensibles** : témoignages, photos de personnes reconnaissables, savoirs sacrés et données personnelles ne se publient qu'avec l'accord des personnes et, pour un savoir rituel, des détenteurs du rite.
 - **Exactitude** : ne jamais compléter un fait, une date, un chiffre ou une pratique rituelle sans source ; demander à BOTF.
 - **Rédaction** : pas de tiret comme ponctuation dans les textes du site ; un intervalle s'écrit « 2004 à 2008 ».
+- **Messages de commit** : une première ligne qui dit ce qui change (« Tendances : nouveaux textes des 4 chiffres clés »), puis au besoin le pourquoi. Jamais de message vide de sens comme « new ».
+
+## Historique des commits
+
+L'historique de `main` se lit avec `git log`. Quatre commits anciens ont un message trop vague ; l'historique publié n'est pas réécrit, leur contenu est donc résumé ici :
+
+| Commit | Date | Message | Contenu réel |
+| --- | --- | --- | --- |
+| `0c22d4a` | 22/10/2026 | Backend | Première version de l'API Django, rangée dans `backend/` (applications, modèles, traductions) |
+| `6893bb0` | 23/11/2026 | new | Interface de gestion (écrans du front et API `site_web`), registre des contenus, reprise de l'ancien site, pages du site (117 fichiers) |
+| `a7e7b31` | 23/11/2026 | new | Retouches des pages Plaidoyer et Savoirs, de la gestion et de la carte des brevets (18 fichiers, front et back) |
+| `1fc72f2` | 23/12/2026 | new | Première version de l'image unique Cloud Run (`Dockerfile`, `deploy/cloudrun/demarrer.sh`) |
 
 ## Glossaire
 
