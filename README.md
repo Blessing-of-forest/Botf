@@ -419,9 +419,9 @@ L'historique de `main` se lit avec `git log`. Quatre commits anciens ont un mess
 | Commit | Date | Message | Contenu réel |
 | --- | --- | --- | --- |
 | `0c22d4a` | 22/10/2026 | Backend | Première version de l'API Django, rangée dans `backend/` (applications, modèles, traductions) |
-| `6893bb0` | 23/11/2026 | new | Interface de gestion (écrans du front et API `site_web`), registre des contenus, reprise de l'ancien site, pages du site (117 fichiers) |
-| `a7e7b31` | 23/11/2026 | new | Retouches des pages Plaidoyer et Savoirs, de la gestion et de la carte des brevets (18 fichiers, front et back) |
-| `1fc72f2` | 23/12/2026 | new | Première version de l'image unique Cloud Run (`Dockerfile`, `deploy/cloudrun/demarrer.sh`) |
+| `1eccdfe` | 23/11/2026 | new | Interface de gestion (écrans du front et API `site_web`), registre des contenus, reprise de l'ancien site, pages du site (117 fichiers) |
+| `c764e7a` | 23/11/2026 | new | Retouches des pages Plaidoyer et Savoirs, de la gestion et de la carte des brevets (18 fichiers, front et back) |
+| `e58ac54` | 23/12/2026 | new | Première version de l'image unique Cloud Run (`Dockerfile`, `deploy/cloudrun/demarrer.sh`) |
 
 ## Glossaire
 
