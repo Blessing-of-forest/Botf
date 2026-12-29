@@ -389,7 +389,6 @@ npm start                                   # port 3000, ou PORT
 - **Dons, achats et e-mails inactifs en ligne** tant que les clés Stripe et Brevo ne sont pas renseignées.
 - **Lecteurs d'extraits de la boutique vides** dans la démo en ligne (fichiers audio hors dépôt).
 - **Accès de l'administration de la démo dans le dépôt** : [deploy/cloudrun/demo.env](deploy/cloudrun/demo.env) contient l'empreinte du mot de passe (pas le mot de passe lui-même) et la clé de double authentification du compte de la démo, pour un démarrage sans saisie. Pour la vraie production, ces éléments passeront dans Secret Manager et seront retirés du dépôt.
-- **Un test du back échoue** : `core/tests/test_securite.py::test_nouveaux_codes_de_secours_invalident_les_anciens` (167 tests sur 168 passent). Le test enchaîne deux codes de secours dans la même seconde ; après le premier, refusé à juste titre, django-otp impose un délai et refuse aussi le second. L'application se comporte correctement, le test doit attendre ou remettre ce délai à zéro.
 - **Gros fichier JavaScript** : la carte des brevets pèse environ 1,2 Mo (290 Ko compressé). Elle est chargée à la demande, seulement sur sa page.
 
 ### Difficultés rencontrées

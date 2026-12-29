@@ -253,9 +253,12 @@ def test_le_telephone_fonctionne_toujours_avec_les_codes_de_secours(client, equi
     assert connexion(client, "equipe-botf", code=code_du_moment(appareil)).status_code == 302
 
 
-def test_nouveaux_codes_de_secours_invalident_les_anciens(equipe, capsys):
+def test_nouveaux_codes_de_secours_invalident_les_anciens(equipe, capsys, settings):
     from django.test import Client
 
+    # Après un code refusé, django-otp impose un délai avant le suivant : sans délai ici, le second
+    # essai, envoyé dans la même seconde, serait refusé pour cette raison et non pour son code.
+    settings.OTP_STATIC_THROTTLE_FACTOR = 0
     call_command("activer_double_auth", "equipe-botf")
     anciens = codes_affiches(capsys.readouterr().out)
     call_command("activer_double_auth", "equipe-botf", "--codes-secours")
